@@ -5,6 +5,7 @@ import { getCopyLimit } from "./CardRules.js";
 
 export class CardDatabase {
     private cards: Map<string, Card> = new Map();
+    private pendingRequests: Map<string, Promise<Card>> = new Map();
 
     public addCard(card: Card): void {
         this.cards.set(card.id, card);
@@ -16,26 +17,55 @@ export class CardDatabase {
 
     // Get card data from Scryfall
     public async fetchCardByName(name: string): Promise<Card> {
-        // Check that it's not already is the database
+        const cacheKey = name.trim().toLowerCase();
+
+        // Check completed cards
         const existingCard = Array.from(this.cards.values()).find(
-            card => card.name.toLowerCase() === name.toLowerCase()
+            card => card.name.toLowerCase() === cacheKey
         );
 
         if (existingCard) {
             return existingCard;
         }
 
-        // Import from Scryfall
+        // Check requests currently in progress
+        const pendingRequest = this.pendingRequests.get(cacheKey);
+
+        if (pendingRequest) {
+            return pendingRequest;
+        }
+
+        // Start a new request and store its promise
+        const request = this.fetchAndCacheCard(name);
+        this.pendingRequests.set(cacheKey, request);
+
+        try {
+            return await request;
+        } finally {
+            // Remove the pending request once it finishes
+            this.pendingRequests.delete(cacheKey);
+        }
+    }
+
+    private async fetchAndCacheCard(name: string): Promise<Card> {
         const url = `https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}`;
 
-        const response = await fetch(url);
+        const response = await fetch(url, {
+            headers: {
+                "User-Agent": "MTG-Bot/1.0",
+                "Accept": "application/json"
+            }
+        });
 
         if (!response.ok) {
-            throw new Error(`Failed to fetch card: ${name}`);
+            const errorBody = await response.text();
+
+            throw new Error(
+                `Failed to fetch card: ${name}. Status: ${response.status}. Response: ${errorBody}`
+            );
         }
 
         const data: ScryfallCard = await response.json();
-
         const card = this.convertCard(data);
 
         this.addCard(card);

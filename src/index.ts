@@ -10,9 +10,9 @@ const commanderValidator = new CommanderValidator();
 
 async function main() {
     // Fetch cards
-    const solRing = await database.fetchCardByName("Sol Ring");
-    const tymna = await database.fetchCardByName("Tymna The Weaver");
-    const swamp = await database.fetchCardByName("Swamp");
+    const elder = await database.fetchCardByName("Elder Owyn Lyons");
+    const ponder = await database.fetchCardByName("Ponder");
+    const island = await database.fetchCardByName("Island");
     // const leo = await database.fetchCardByName("Leonardo, the Balance");
     const rats = await database.fetchCardByName("Relentless Rats");
     // const commodor  = await database.fetchCardByName("Commodore Guff");
@@ -20,19 +20,17 @@ async function main() {
     // Create test deck
     const deck = new Deck("Test Commander Deck");
 
-    console.log(tymna)
+    console.log(elder)
 
     // // Add commander
-    deck.setCommanders([tymna]);
+    deck.setCommanders([elder]);
 
-    deck.addCard(rats);
-    deck.addCard(rats);
-    deck.addCard(rats);
+    deck.addCard(ponder);
 
 
     // Add multiple basic lands
-    for (let i = 0; i < 96; i++) {
-        deck.addCard(swamp);
+    for (let i = 0; i < 98; i++) {
+        deck.addCard(island);
     }
 
     // Run validation

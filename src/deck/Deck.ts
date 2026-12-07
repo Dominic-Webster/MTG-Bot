@@ -1,4 +1,5 @@
 import type { Card, CardType } from "../cards/Card.js";
+import { CardDatabase } from "../cards/CardDatabase.js";
 
 export class Deck {
     public name: string = "";
@@ -8,6 +9,10 @@ export class Deck {
 
     constructor(name: string) {
         this.name = name;
+    }
+
+    public addCommander(card: Card): void {
+        this.commanders.push(card);
     }
 
     public setCommanders(cards: Card[]): void {
